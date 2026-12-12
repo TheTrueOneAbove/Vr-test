@@ -133,12 +133,12 @@ namespace VRHorror
 
         static readonly Vector3 SpinePos = new Vector3(0f, -0.41f, -0.10f);
         static readonly Vector3 NeckPos = new Vector3(0f, -0.10f, -0.09f);
-        static readonly Vector3 HeadC = new Vector3(0f, 0f, -0.12f), HeadR = new Vector3(0.21f, 0.16f, 0.17f);
-        const float HE1 = 0.95f, HE2 = 0.9f;
-        static readonly Vector3 TorsoR = new Vector3(0.27f, 0.27f, 0.19f);
-        const float TE1 = 0.75f, TE2 = 0.55f;
-        static readonly Vector3 SnoutC = new Vector3(0f, -0.04f, 0.005f), SnoutR = new Vector3(0.10f, 0.07f, 0.06f);
-        const float MouthY = -0.07f, MouthHalf = 0.055f, MouthDepth = 0.05f;
+        static readonly Vector3 HeadC = new Vector3(0f, 0f, -0.12f), HeadR = new Vector3(0.225f, 0.175f, 0.19f);
+        const float HE1 = 0.88f, HE2 = 0.85f;
+        static readonly Vector3 TorsoR = new Vector3(0.29f, 0.28f, 0.21f);
+        const float TE1 = 0.72f, TE2 = 0.55f;
+        static readonly Vector3 SnoutC = new Vector3(0f, -0.05f, 0.015f), SnoutR = new Vector3(0.11f, 0.078f, 0.08f);
+        const float MouthY = -0.085f, MouthHalf = 0.06f, MouthDepth = 0.05f;
         const float ArmL1 = 0.34f, ArmL2 = 0.34f;
         static Vector3 Shoulder(int s) => new Vector3(s * 0.30f, -0.27f, -0.10f);
 
@@ -159,14 +159,14 @@ namespace VRHorror
         // right-hand local coords (x = toward the palm side is negative); mirrored for the left hand.
         static readonly ChainDef[] Chains =
         {
-            new ChainDef { basePos = new Vector3(-0.016f, 0.034f, 0.004f), dir = new Vector3(-0.1f, 0.55f, 0.83f).normalized,
-                len = new[] { 0.034f, 0.028f }, rU = new[] { 0.016f, 0.014f, 0.011f }, rV = new[] { 0.016f, 0.014f, 0.011f },
+            new ChainDef { basePos = new Vector3(-0.022f, 0.042f, 0.006f), dir = new Vector3(-0.1f, 0.55f, 0.83f).normalized,
+                len = new[] { 0.040f, 0.034f }, rU = new[] { 0.024f, 0.021f, 0.016f }, rV = new[] { 0.024f, 0.021f, 0.016f },
                 segs = 5, parts = new[] { TH1, TH2 }, maxDeg = new[] { 35f, 45f } },
-            new ChainDef { basePos = new Vector3(-0.010f, 0.026f, 0.040f), dir = Vector3.forward,
-                len = new[] { 0.034f, 0.028f, 0.024f }, rU = new[] { 0.014f, 0.0135f, 0.0125f, 0.009f }, rV = new[] { 0.014f, 0.0135f, 0.0125f, 0.009f },
+            new ChainDef { basePos = new Vector3(-0.014f, 0.032f, 0.050f), dir = Vector3.forward,
+                len = new[] { 0.042f, 0.035f, 0.030f }, rU = new[] { 0.021f, 0.020f, 0.019f, 0.014f }, rV = new[] { 0.021f, 0.020f, 0.019f, 0.014f },
                 segs = 5, parts = new[] { IX1, IX2, IX3 }, maxDeg = new[] { 65f, 75f, 55f } },
-            new ChainDef { basePos = new Vector3(-0.012f, -0.022f, 0.040f), dir = Vector3.forward,
-                len = new[] { 0.036f, 0.030f, 0.026f }, rU = new[] { 0.018f, 0.017f, 0.016f, 0.012f }, rV = new[] { 0.032f, 0.030f, 0.028f, 0.022f },
+            new ChainDef { basePos = new Vector3(-0.016f, -0.030f, 0.050f), dir = Vector3.forward,
+                len = new[] { 0.045f, 0.038f, 0.032f }, rU = new[] { 0.026f, 0.025f, 0.023f, 0.017f }, rV = new[] { 0.042f, 0.040f, 0.037f, 0.029f },
                 segs = 6, parts = new[] { GR1, GR2, GR3 }, maxDeg = new[] { 75f, 85f, 60f } },
         };
 
@@ -400,22 +400,25 @@ namespace VRHorror
             BoneWeight head = BW(B_HEAD), spine = BW(B_SPINE);
 
             // --- head, snout, nose
-            SuperEllipsoid(m, SUB_FUR, HeadC, HeadR, HE1, HE2, 18, 9, Quaternion.identity, head);
-            SuperEllipsoid(m, SUB_LIGHT, new Vector3(0f, SnoutC.y, SnoutC.z), SnoutR, 1f, 1f, 10, 5, Quaternion.identity, head);
-            SuperEllipsoid(m, SUB_DARK, new Vector3(0f, -0.005f, SnoutZ(0f, -0.005f) - 0.004f), new Vector3(0.024f, 0.016f, 0.014f), 1f, 1f, 6, 3, Quaternion.identity, head);
+            SuperEllipsoid(m, SUB_FUR, HeadC, HeadR, HE1, HE2, 16, 9, Quaternion.identity, head);
+            SuperEllipsoid(m, SUB_LIGHT, new Vector3(0f, SnoutC.y, SnoutC.z), SnoutR, 1f, 1f, 12, 6, Quaternion.identity, head);
+            SuperEllipsoid(m, SUB_DARK, new Vector3(0f, -0.012f, SnoutZ(0f, -0.012f) - 0.004f), new Vector3(0.030f, 0.020f, 0.018f), 1f, 1f, 8, 4, Quaternion.identity, head);
+
+            // --- brow ridge (menacing, gorilla-like)
+            SuperEllipsoid(m, SUB_FUR, new Vector3(0f, 0.075f, HeadZ(0f, 0.075f) - 0.012f), new Vector3(0.15f, 0.028f, 0.045f), 1f, 1f, 10, 4, Quaternion.identity, head);
 
             // --- ears (bear: round, on the upper corners), eyes (wide-set, with a highlight)
             for (int a = 0; a < 2; a++)
             {
                 int s = a == 0 ? -1 : 1;
-                Vector3 ec = new Vector3(s * 0.155f, 0.115f, -0.135f);
+                Vector3 ec = new Vector3(s * 0.165f, 0.125f, -0.14f);
                 Quaternion er = Quaternion.LookRotation(new Vector3(s * 0.45f, 0.45f, 0.75f), Vector3.up);
-                SuperEllipsoid(m, SUB_FUR, ec, new Vector3(0.065f, 0.065f, 0.03f), 1f, 1f, 8, 4, er, head);
-                SuperEllipsoid(m, SUB_LIGHT, ec + er * new Vector3(0f, 0f, 0.014f), new Vector3(0.042f, 0.042f, 0.02f), 1f, 1f, 6, 3, er, head);
+                SuperEllipsoid(m, SUB_FUR, ec, new Vector3(0.075f, 0.075f, 0.032f), 1f, 1f, 10, 5, er, head);
+                SuperEllipsoid(m, SUB_LIGHT, ec + er * new Vector3(0f, 0f, 0.016f), new Vector3(0.048f, 0.048f, 0.022f), 1f, 1f, 8, 4, er, head);
 
-                float ex = s * 0.085f, ey = 0.03f, ez = HeadZ(ex, ey) - 0.004f;
-                SuperEllipsoid(m, SUB_DARK, new Vector3(ex, ey, ez), new Vector3(0.024f, 0.030f, 0.012f), 1f, 1f, 6, 4, Quaternion.identity, head);
-                SuperEllipsoid(m, SUB_LIGHT, new Vector3(ex + s * 0.006f, ey + 0.012f, ez + 0.008f), new Vector3(0.007f, 0.009f, 0.005f), 1f, 1f, 5, 3, Quaternion.identity, head);
+                float ex = s * 0.088f, ey = 0.028f, ez = HeadZ(ex, ey) - 0.004f;
+                SuperEllipsoid(m, SUB_DARK, new Vector3(ex, ey, ez), new Vector3(0.027f, 0.033f, 0.013f), 1f, 1f, 8, 4, Quaternion.identity, head);
+                SuperEllipsoid(m, SUB_LIGHT, new Vector3(ex + s * 0.007f, ey + 0.013f, ez + 0.009f), new Vector3(0.008f, 0.010f, 0.006f), 1f, 1f, 6, 3, Quaternion.identity, head);
             }
 
             // --- mouth line: 3-row ribbon on the snout; the lower rows follow the jaw blendshape
@@ -439,9 +442,9 @@ namespace VRHorror
                 }
 
             // --- torso (rounded square, legless) + chest patch
-            SuperEllipsoid(m, SUB_FUR, SpinePos, TorsoR, TE1, TE2, 18, 7, Quaternion.identity, spine);
+            SuperEllipsoid(m, SUB_FUR, SpinePos, TorsoR, TE1, TE2, 16, 7, Quaternion.identity, spine);
             float py = SpinePos.y + 0.05f;
-            SuperEllipsoid(m, SUB_LIGHT, new Vector3(0f, py, TorsoFrontZ(py) - 0.016f), new Vector3(0.145f, 0.15f, 0.03f), 0.8f, 0.8f, 12, 5, Quaternion.identity, spine);
+            SuperEllipsoid(m, SUB_LIGHT, new Vector3(0f, py, TorsoFrontZ(py) - 0.018f), new Vector3(0.165f, 0.16f, 0.034f), 0.8f, 0.8f, 12, 5, Quaternion.identity, spine);
 
             // --- arms (muscular, tapered) and 3-finger hands
             for (int a = 0; a < 2; a++)
@@ -449,15 +452,16 @@ namespace VRHorror
                 int s = a == 0 ? -1 : 1;
                 Vector3 sh = Shoulder(s);
                 float[] xs = { 0.25f, 0.30f, 0.47f, 0.64f, 0.81f, 0.98f };
-                float[] rad = { 0.08f, 0.10f, 0.092f, 0.072f, 0.076f, 0.050f };
+                float[] rad = { 0.095f, 0.118f, 0.108f, 0.082f, 0.088f, 0.062f };
                 var cs = new Vector3[6]; var bws = new BoneWeight[6];
                 int up = Bi(s, UP), fo = Bi(s, FORE), ha = Bi(s, HAND);
                 for (int k = 0; k < 6; k++) cs[k] = new Vector3(s * xs[k], sh.y, sh.z);
                 bws[0] = bws[1] = bws[2] = BW(up); bws[3] = BW(up, fo); bws[4] = BW(fo); bws[5] = BW(fo, ha);
+                SuperEllipsoid(m, SUB_FUR, sh + new Vector3(-s * 0.03f, 0f, 0f), new Vector3(0.125f, 0.12f, 0.12f), 1f, 1f, 8, 4, Quaternion.identity, spine); // deltoid on the torso bone: arm slides into it
                 Tube(m, SUB_FUR, cs, rad, rad, 8, bws, false, false);
 
                 Vector3 hp = sh + new Vector3(s * (ArmL1 + ArmL2), 0f, 0f);
-                SuperEllipsoid(m, SUB_FUR, hp + new Vector3(0f, 0f, 0.005f), new Vector3(0.034f, 0.046f, 0.05f), 1f, 1f, 8, 4, Quaternion.identity, BW(ha));
+                SuperEllipsoid(m, SUB_FUR, hp + new Vector3(0f, 0f, 0.005f), new Vector3(0.050f, 0.062f, 0.066f), 1f, 1f, 8, 4, Quaternion.identity, BW(ha));
                 foreach (ChainDef d in Chains)
                 {
                     int n = d.parts.Length;
@@ -574,7 +578,7 @@ namespace VRHorror
         void BuildTongue()
         {
             var m = new MeshData();
-            var c = new[] { new Vector3(0.015f, -0.072f, 0.048f), new Vector3(0.030f, -0.080f, 0.072f), new Vector3(0.046f, -0.094f, 0.086f), new Vector3(0.056f, -0.112f, 0.088f) };
+            var c = new[] { new Vector3(0.015f, -0.090f, 0.066f), new Vector3(0.030f, -0.097f, 0.092f), new Vector3(0.046f, -0.111f, 0.106f), new Vector3(0.056f, -0.130f, 0.108f) };
             for (int i = 0; i < c.Length; i++) c[i] -= NeckPos;   // head-bone local space
             var r = new[] { 0.016f, 0.015f, 0.014f, 0.011f };
             var bw = new BoneWeight[4];
