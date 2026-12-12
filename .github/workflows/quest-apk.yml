@@ -1,0 +1,41 @@
+# Builds the Quest APK and attaches it to a GitHub Release.
+#   Tag a commit  `git tag beta-1 && git push origin beta-1`   (or run it by hand from the Actions tab)
+# Needs repo secrets UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD (game.ci "personal license" activation, see SETUP.md)
+# and the Photon SDK folders committed in Assets/ (private repo only: the Photon EULA forbids public redistribution).
+name: Build Quest APK
+on:
+  push:
+    tags: ['beta-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-Android-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildMethod: VRHorror.EditorTools.BetaBuild.BuildQuestCI
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VRHorrorBeta-quest-apk
+          path: build/Android/VRHorrorBeta.apk
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/beta-')
+        with:
+          files: build/Android/VRHorrorBeta.apk
+          prerelease: true
+          generate_release_notes: true

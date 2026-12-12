@@ -54,6 +54,9 @@ namespace VRHorror
         volatile float _rmsRaw;   // written on the audio thread
         float _level;
 
+        /// <summary>Loudness of the voice being played right now (audio thread value). Drives lip-sync.</summary>
+        public float RawRms => _rmsRaw;
+
         void Awake()
         {
             _src = GetComponent<AudioSource>();

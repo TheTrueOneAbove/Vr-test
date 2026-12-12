@@ -9,70 +9,84 @@ using UnityEngine.Android;
 namespace VRHorror
 {
     /// <summary>
-    /// Requests the Quest microphone permission, connects to Photon, joins/creates ONE test room
-    /// and spawns this player's networked avatar. Photon Voice (PunVoiceClient) follows PUN's
-    /// connection automatically, so no extra voice connect code is needed.
+    /// Connect / join / leave, driven by the in-game menu. Settings live in PlayerPrefs ("srv.*"):
+    ///  host/port  -> your own Photon Server (blank = Photon Cloud)     appId / voiceId -> your Photon apps
+    ///  region     -> fixed Photon Cloud region (blank = best)           room code      -> "BETA-&lt;code&gt;"
     /// </summary>
     public class NetworkLauncher : MonoBehaviourPunCallbacks
     {
-        [SerializeField] string roomName = "HorrorTestRoom";
-        [SerializeField] byte maxPlayers = 6;
-        [SerializeField] string gameVersion = "0.1";
-        [Tooltip("Prefab in a Resources folder, e.g. Assets/Resources/NetworkAvatar.prefab")]
-        [SerializeField] string avatarPrefabName = "NetworkAvatar";
-        [SerializeField] float reconnectDelay = 3f;
+        public static NetworkLauncher Instance { get; private set; }
+        public static readonly string[] Regions = { "", "us", "usw", "eu", "asia", "jp", "au", "sa", "kr", "in", "cae", "ru", "rue", "za" };
 
-        IEnumerator Start()
+        [SerializeField] byte maxPlayers = 8;
+        [SerializeField] string avatarPrefabName = "BearApeAvatar";
+
+        public string Status { get; private set; } = "Offline";
+        string _room = "BETA-1234";
+        bool _connecting;
+
+        void Awake() { Instance = this; }
+
+        public static string Get(string k, string d = "") => PlayerPrefs.GetString("srv." + k, d);
+        public static void Set(string k, string v) { PlayerPrefs.SetString("srv." + k, v); PlayerPrefs.Save(); }
+
+        /// <summary>Join or create "BETA-code". Reconnects if the server settings changed.</summary>
+        public void Connect(string code)
         {
-            yield return null; // keeps this a valid iterator on every platform
+            _room = "BETA-" + code;
+            if (_connecting) return;
+            StartCoroutine(Run());
+        }
 
+        public void Leave() { if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect(); Status = "Offline"; }
+
+        IEnumerator Run()
+        {
+            _connecting = true;
+            Status = "Starting...";
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (!Permission.HasUserAuthorizedPermission(Permission.Microphone))
             {
                 Permission.RequestUserPermission(Permission.Microphone);
-                float waited = 0f;
-                while (!Permission.HasUserAuthorizedPermission(Permission.Microphone) && waited < 20f)
-                {
-                    waited += Time.unscaledDeltaTime;
-                    yield return null;
-                }
+                for (float w = 0f; !Permission.HasUserAuthorizedPermission(Permission.Microphone) && w < 20f; w += Time.unscaledDeltaTime) yield return null;
             }
 #endif
+            if (PhotonNetwork.IsConnected) { PhotonNetwork.Disconnect(); while (PhotonNetwork.IsConnected) yield return null; }
+
+            var s = PhotonNetwork.PhotonServerSettings.AppSettings;
+            string host = Get("host");
+            if (host.Length > 0)
+            {
+                s.UseNameServer = false; s.Server = host;
+                int.TryParse(Get("port", "5055"), out int port); s.Port = port > 0 ? port : 5055;
+            }
+            else { s.UseNameServer = true; s.Server = null; s.Port = 0; }
+            if (Get("appId").Length > 0) s.AppIdRealtime = Get("appId");
+            if (Get("voiceId").Length > 0) s.AppIdVoice = Get("voiceId");
+            s.FixedRegion = Get("region");
+
             PhotonNetwork.AutomaticallySyncScene = false;
-            PhotonNetwork.GameVersion = gameVersion;
+            PhotonNetwork.GameVersion = Application.version;
             PhotonNetwork.SendRate = 30;
             PhotonNetwork.SerializationRate = 20;
-            PhotonNetwork.ConnectUsingSettings();
+            Status = "Connecting...";
+            if (!PhotonNetwork.ConnectUsingSettings()) Status = "Connect failed (check App Id)";
+            _connecting = false;
         }
 
         public override void OnConnectedToMaster()
         {
-            Debug.Log("[Net] Connected to master, joining room.");
-            var opts = new RoomOptions { MaxPlayers = maxPlayers, IsVisible = true, IsOpen = true };
-            PhotonNetwork.JoinOrCreateRoom(roomName, opts, TypedLobby.Default);
+            Status = "Joining " + _room;
+            PhotonNetwork.JoinOrCreateRoom(_room, new RoomOptions { MaxPlayers = maxPlayers }, TypedLobby.Default);
         }
 
         public override void OnJoinedRoom()
         {
-            Debug.Log($"[Net] Joined '{PhotonNetwork.CurrentRoom.Name}' as actor {PhotonNetwork.LocalPlayer.ActorNumber}. " +
-                      $"Players: {PhotonNetwork.CurrentRoom.PlayerCount}");
-            // The avatar root stays at world origin; its children are written in world space.
+            Status = "In " + _room;
             PhotonNetwork.Instantiate(avatarPrefabName, Vector3.zero, Quaternion.identity);
         }
 
-        public override void OnJoinRoomFailed(short returnCode, string message) =>
-            Debug.LogError($"[Net] Join failed {returnCode}: {message}");
-
-        public override void OnDisconnected(DisconnectCause cause)
-        {
-            Debug.LogWarning($"[Net] Disconnected: {cause}");
-            StartCoroutine(Reconnect());
-        }
-
-        IEnumerator Reconnect()
-        {
-            yield return new WaitForSeconds(reconnectDelay);
-            if (!PhotonNetwork.IsConnected) PhotonNetwork.ConnectUsingSettings();
-        }
+        public override void OnJoinRoomFailed(short code, string msg) { Status = "Join failed: " + msg; }
+        public override void OnDisconnected(DisconnectCause cause) { Status = "Offline (" + cause + ")"; }
     }
 }
