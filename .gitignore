@@ -10,3 +10,6 @@
 *.sln
 *.apk
 *.aab
+.act/
+*.alf
+*.ulf
