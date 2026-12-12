@@ -7,3 +7,6 @@ and proximity voice with radio / scream effects. Built on **Photon PUN 2 + Photo
 * **Start here: [SETUP.md](SETUP.md)** (Inspector steps, layers, collision matrix, Quest build, test checklist)
 
 The scripts were written without a Unity compiler available: expect to fix a typo or two on first import.
+
+## Beta
+See [SETUP.md](SETUP.md) and [INSTALL_QUEST.md](INSTALL_QUEST.md). Code is uncompiled/untested on hardware.

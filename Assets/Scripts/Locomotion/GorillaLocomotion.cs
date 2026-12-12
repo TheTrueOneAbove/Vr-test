@@ -44,7 +44,6 @@ namespace VRHorror
 
         [Header("Hand trigger spheres (item pickup / exit zone)")]
         [SerializeField] bool createHandTriggers = true;
-        [SerializeField] string handTriggerLayerName = "Hands";
         [SerializeField] float handTriggerRadius = 0.1f;
 
         [Header("Feel")]
@@ -69,6 +68,10 @@ namespace VRHorror
         public float SpeedMultiplier { get; set; } = 1f;
         /// <summary>When true the body is held still (caught / eliminated).</summary>
         public bool Frozen { get; set; }
+        /// <summary>Cheat menu multiplier (stacks with SpeedMultiplier).</summary>
+        public float CheatSpeed { get; set; } = 1f;
+        public float GravityScale { get => gravityScale; set => gravityScale = value; }
+        public float Bounce { get => bounce; set => bounce = value; }
 
         public Transform Head => head;
         public Transform LeftHand => leftHand;
@@ -134,8 +137,7 @@ namespace VRHorror
             if (hand == null) return;
             var go = new GameObject(objName);
             go.transform.SetParent(hand, false);
-            int layer = LayerMask.NameToLayer(handTriggerLayerName);
-            if (layer >= 0) go.layer = layer;
+            go.layer = gameObject.layer;
             var sc = go.AddComponent<SphereCollider>();
             sc.isTrigger = true;
             sc.radius = handTriggerRadius;
@@ -169,7 +171,7 @@ namespace VRHorror
             if (!Mathf.Approximately(gravityScale, 1f))
                 v += Physics.gravity * ((gravityScale - 1f) * dt);
 
-            float speedMul = Mathf.Max(0.01f, SpeedMultiplier);
+            float speedMul = Mathf.Max(0.01f, SpeedMultiplier * CheatSpeed);
             bool contact = ProcessHand(_l, dt, speedMul, ref v);
             contact |= ProcessHand(_r, dt, speedMul, ref v);
 

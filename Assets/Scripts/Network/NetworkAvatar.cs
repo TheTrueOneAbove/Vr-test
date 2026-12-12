@@ -37,6 +37,9 @@ namespace VRHorror
         [SerializeField] Color monsterColor = new Color(1f, 0.1f, 0.1f);
         [SerializeField] Color caughtColor = new Color(0.25f, 0.25f, 0.25f);
 
+        [Tooltip("Optional Bear-Ape body: tinted by role (fur submesh only) instead of tintRenderers.")]
+        [SerializeField] BearApeSurvivorBuilder bearApe;
+
         [Header("Scream one-shot")]
         [SerializeField] AudioSource screamSource;
         [SerializeField] AudioClip screamClip;
@@ -48,6 +51,8 @@ namespace VRHorror
         [SerializeField] XRNode radioHand = XRNode.LeftHand;
 
         public Transform Head => head;
+        public Transform LeftHand => leftHand;
+        public Transform RightHand => rightHand;
         public int ActorNumber => photonView.OwnerActorNr;
         /// <summary>True while this player holds the radio button. Synced to everyone.</summary>
         public bool RadioActive { get; private set; }
@@ -57,8 +62,13 @@ namespace VRHorror
         bool _gotData;
         MaterialPropertyBlock _mpb;
 
+        /// <summary>For the runtime-built avatar (BetaBootstrap). Call before the object is activated.</summary>
+        public void Init(Transform h, Transform l, Transform r, Collider[] hits, AudioSource scream, AudioClip clip)
+        { head = h; leftHand = l; rightHand = r; hitColliders = hits; screamSource = scream; screamClip = clip; }
+
         void Start()
         {
+            if (bearApe == null) bearApe = GetComponentInChildren<BearApeSurvivorBuilder>();
             ByActor[ActorNumber] = this;
 
             if (photonView.IsMine)
@@ -154,6 +164,8 @@ namespace VRHorror
                 _mpb.SetColor("_Color", c);     // built-in
                 r.SetPropertyBlock(_mpb);
             }
+
+            if (bearApe != null) bearApe.SetFurTint(c);
 
             // Caught runners cannot be tagged again.
             if (!photonView.IsMine)

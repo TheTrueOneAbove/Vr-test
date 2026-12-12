@@ -39,6 +39,10 @@ namespace VRHorror
         [Tooltip("Master rejects a tag if monster and victim heads are further apart than this (anti-cheat/lag slack).")]
         [SerializeField] float maxTagDistance = 4f;
 
+        [Header("Beta")]
+        [Tooltip("Beta build: everyone can use the cheat menu. Master ignores cheat RPCs when off.")]
+        [SerializeField] bool allowCheats = true;
+
         [Header("Spawns")]
         [SerializeField] Transform[] runnerSpawns;
         [SerializeField] Transform monsterSpawn;
@@ -166,8 +170,8 @@ namespace VRHorror
                     break;
 
                 case RoundState.Playing:
-                    if (!PhotonNetwork.CurrentRoom.Players.ContainsKey(MonsterActor))
-                        EndRound(RoundResult.RunnersWin);                       // monster left
+                    if (MonsterActor > 0 && !PhotonNetwork.CurrentRoom.Players.ContainsKey(MonsterActor))
+                        EndRound(RoundResult.RunnersWin);                       // monster left (0 = solo test, no monster)
                     else if (PhotonNetwork.Time >= Get(K_END, 0.0) || CountActiveRunners() == 0)
                         EndRound(EscapedCount > 0 ? RoundResult.RunnersWin : RoundResult.MonsterWins);
                     break;
@@ -186,14 +190,15 @@ namespace VRHorror
             return n;
         }
 
-        void StartRound()
+        // forcedMonster: -1 random, 0 none (solo test), >0 that actor. force skips the minPlayers check.
+        void StartRound(int forcedMonster = -1, bool force = false)
         {
             Player[] players = PhotonNetwork.PlayerList;
-            if (players.Length < minPlayers) return;
+            if (!force && players.Length < minPlayers) return;
 
             int[] parts = new int[players.Length];
             for (int i = 0; i < players.Length; i++) parts[i] = players[i].ActorNumber;
-            int monster = parts[UnityEngine.Random.Range(0, parts.Length)];
+            int monster = forcedMonster >= 0 ? forcedMonster : parts[UnityEngine.Random.Range(0, parts.Length)];
 
             PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable
             {
@@ -256,6 +261,8 @@ namespace VRHorror
             if (State != RoundState.Playing) return;
             if (info.Sender.ActorNumber != MonsterActor) return;
             if (!IsActiveRunner(victim)) return;
+            var vp = PhotonNetwork.CurrentRoom.GetPlayer(victim);
+            if (vp != null && vp.CustomProperties.TryGetValue("god", out object god) && god is bool g && g) return; // cheat: god mode
 
             if (NetworkAvatar.TryGet(info.Sender.ActorNumber, out var m) && NetworkAvatar.TryGet(victim, out var v)
                 && Vector3.Distance(m.Head.position, v.Head.position) > maxTagDistance) return;
@@ -274,6 +281,27 @@ namespace VRHorror
 
             var list = new List<int>(Escaped) { a };
             PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { K_ESCAPED, list.ToArray() } });
+        }
+
+        // ---- beta cheats: 1 start (random monster)  2 start solo (no monster)  3 make me the monster
+        //      4 end round  5 collect all items  6 +60 s
+        public bool AllowCheats => allowCheats;
+        public void Cheat(int cmd) { if (allowCheats) photonView.RPC(nameof(RPC_Cheat), RpcTarget.MasterClient, cmd); }
+
+        [PunRPC]
+        void RPC_Cheat(int cmd, PhotonMessageInfo info)
+        {
+            if (!PhotonNetwork.IsMasterClient || !allowCheats || info.Sender == null) return;
+            bool playing = State == RoundState.Playing;
+            switch (cmd)
+            {
+                case 1: if (!playing) StartRound(-1, true); break;
+                case 2: if (!playing) StartRound(0, true); break;
+                case 3: StartRound(info.Sender.ActorNumber, true); break;
+                case 4: if (playing) EndRound(EscapedCount > 0 ? RoundResult.RunnersWin : RoundResult.MonsterWins); break;
+                case 5: if (playing) PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { K_MASK, (1L << ItemsRequired) - 1 } }); break;
+                case 6: if (playing) PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { K_END, Get(K_END, 0.0) + 60.0 } }); break;
+            }
         }
 
         [PunRPC]
